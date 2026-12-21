@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142337">
+  <title>СНТ «Правда» — Агалатовское поселение</title>
+  <meta name="description" content="Портал жителей СНТ «Правда» в Ленинградской области. Новости, документы, гостевые пропуска и личный кабинет.">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/scene.css">
+  <script type="module" src="/scene.mjs"></script>
+</head>
+<body>
+<main id="landscape">
+  <div class="world">
+    <div id="layers" aria-hidden="true"></div>
+    <noscript><img class="photo" src="/art/winter.webp" alt=""></noscript>
+    <div class="tint"></div>
+    <div class="glow lamp"></div><div class="glow window"></div><div class="glow lantern"></div>
+    <div id="garland"></div>
+    <div class="fox" hidden><div></div></div>
+    <a class="door" href="/lk/" aria-label="Мой участок"><span>Мой участок</span></a>
+    <a class="mail" href="/servisy/zayavki/" aria-label="Написать в правление"><span>Написать в правление</span></a>
+  </div>
+  <div class="shade"></div>
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <a href="/" aria-label="Главная"><img class="mark" src="/mark.svg" alt=""></a>
+    <nav>
+      <a href="/informaciya/" data-open="about">О СНТ</a>
+      <a href="/dokumenty/">Документы</a>
+      <a href="/kontakty/">Контакты</a>
+    </nav>
+    <a class="account" href="/lk/"><svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="7"/><path d="M3 30c1-15 25-15 26 0"/></svg>Личный кабинет</a>
+    <a class="burger" href="/servisy/" data-open="menu" aria-label="Меню"><svg viewBox="0 0 32 32"><path d="M2 10h28M2 21h28"/></svg></a>
+  </header>
+  <section class="intro">
+    <h1><span>СНТ</span><img src="/pravda.svg" alt="Правда"></h1>
+    <p>Агалатовское поселение <i>·</i> Ленинградская область</p>
+    <div class="actions"><a class="primary" data-open="services" href="/servisy/">Сервисы жителя</a><a href="/novosti/">Новости</a></div>
+  </section>
+  <footer>
+    <div class="seasons" role="group" aria-label="Время года">
+      <button data-season="spring">Весна</button><button data-season="summer">Лето</button>
+      <button data-season="autumn">Осень</button><button data-season="winter">Зима</button>
+    </div>
+    <div class="controls">
+      <button class="settings" data-open="weather" aria-label="Погода и выбор сезона" title="Погода и выбор сезона"><svg viewBox="0 0 32 32"><path d="M9 26a6 6 0 1 1 1-12 8 8 0 0 1 16 2 5 5 0 0 1-1 10Z"/><path d="M5 13a6 6 0 0 1 10-6M9 1v2M1 6l2 1M17 2l-1 2"/></svg></button>
+      <button id="pause" aria-label="Пауза" title="Пауза"><svg viewBox="0 0 32 32"><path d="M11 7v18M21 7v18"/><path d="M10 6v20l16-10Z"/></svg></button>
+    </div>
+    <a class="pass" href="/servisy/propusk/"><svg viewBox="0 0 52 46"><path d="M2 43h19M7 43V26h9v17M6 22l39-19 3 6-39 19ZM13 19l7 3m1-7 7 3m1-7 7 3m1-7 7 3M41 24v19m-4 0h9M10 33h3"/></svg>Оформить пропуск</a>
+  </footer>
+  <div role="status" id="notice"></div>
+</main>
+<dialog id="services" aria-labelledby="st">
+  <h2 id="st">Сервисы жителя</h2>
+  <a href="/servisy/propusk/">Оформить пропуск</a><a href="/servisy/pokazaniya/">Передать показания</a>
+  <a href="/oplata/">Взносы и квитанции</a><a href="/servisy/zayavki/">Написать в правление</a>
+  <a href="/lk/#barrier">Шлагбаум · демо</a><a href="/karta-snt/">Карта СНТ</a>
+</dialog>
+<dialog id="about" aria-labelledby="at">
+  <h2 id="at">СНТ «Правда»</h2>
+  <p>Садоводческое некоммерческое товарищество в Агалатовском сельском поселении Ленинградской области.</p>
+  <p>Это демонстрационный портал. Схема участков, новости и данные в кабинете условные. Заявки остаются в вашем браузере.</p>
+  <a href="/karta-snt/">Схема участков</a><a href="/informaciya/">Помощь жителям</a><a href="/kontakty/">Контакты</a>
+</dialog>
+<dialog id="menu" aria-labelledby="mt">
+  <h2 id="mt">СНТ «Правда»</h2>
+  <a href="/informaciya/" data-open="about">О СНТ</a><a href="/dokumenty/">Документы</a>
+  <a href="/kontakty/">Контакты</a><a href="/karta-snt/">Карта СНТ</a><a href="/servisy/">Все сервисы</a>
+</dialog>
+<dialog id="weather" aria-labelledby="wt">
+  <h2 id="wt">За окном</h2>
+  <p id="mode"></p>
+  <button id="auto">Выбирать сезон по календарю</button>
+  <label><input id="live" type="checkbox"> Погода в Агалатово</label>
+  <p id="forecast" aria-live="polite"></p>
+  <small>При включении запрашиваем погоду для окрестностей посёлка у <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Геолокация не нужна.</small>
+</dialog>
+</body>
+</html>
