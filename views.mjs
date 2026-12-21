@@ -135,3 +135,87 @@ export function lot(){
       </div></main>`
   }
 }
+
+const directory=[
+  ['chair','Председатель','Документы и собрания'],
+  ['accounts','Бухгалтер','Взносы и квитанции'],
+  ['street','Кураторы улиц','Дороги и снег'],
+  ['gate','Охрана','Пропуска и шлагбаум'],
+  ['power','Электрик','Электросети']
+]
+
+function seal(){
+  return `<svg class="postmark" viewBox="0 0 170 100" aria-hidden="true" fill="none" stroke="currentColor">
+    <g transform="rotate(-14 120 50)">
+      <circle cx="120" cy="50" r="47" stroke-width="1.8"/>
+      <circle cx="120" cy="50" r="42"/>
+      <path d="M81 36h78m-78 27h78M109 26l11-10 11 10m-19-2v8h16v-8m-11 8v-6h6v6" stroke-width="1.5"/>
+      <g text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia,serif">
+        <text x="121" y="55" font-size="16" letter-spacing="2">ПРАВДА</text>
+        <text x="122" y="80" font-size="13" letter-spacing="4">СНТ</text>
+      </g>
+    </g>
+    <path d="M2 32q12-8 24 0t24 0t24 0M2 41q12-8 24 0t24 0t24 0M2 50q12-8 24 0t24 0t24 0M2 59q12-8 24 0t24 0t24 0M2 68q12-8 24 0t24 0t24 0" stroke-width="1.5"/>
+  </svg>`
+}
+
+const letterTop=title=>`<a href="/" class="kicker">← На главную</a><h1>${title}</h1>`
+export function contacts(){
+  return {
+    style:'compact',
+    hero:letterTop('Контакты'),
+    body:`<main class="shell paper correspondence">
+      <section>
+        <h2>Кому написать</h2>
+        <nav class="directory" aria-label="Правление и службы">
+          ${directory.map(([key,name,topic])=>`
+            <a href="/servisy/zayavki/?to=${key}">
+              <span>${name}</span><i></i><small>${topic}</small>${arrow}
+            </a>`).join('')}
+        </nav>
+        <a class="read" href="/servisy/zayavki/">${icon('mail')} Написать в правление</a>
+        <p class="letter-note">Телефоны служб пока не опубликованы.</p>
+      </section>
+      <aside class="location">
+        <figure class="postcard">
+          <img src="/art/holiday-schedule.webp" alt="Снегирь на почтовом ящике у дачи">
+          <figcaption>Садоводство «Правда»</figcaption>${seal()}
+        </figure>
+        <p>Агалатовское сельское поселение<br>Всеволожский район, Ленинградская область</p>
+        <a class="read" href="/karta-snt/">Схема участков ${arrow}</a>
+      </aside>
+    </main>`
+  }
+}
+
+export function correspondence(){
+  const topics=[...directory.map(row=>row[2]),'Уличное освещение','Мусор','Водоснабжение','Другое']
+  return {
+    style:'compact',
+    hero:'<a href="/kontakty/" class="kicker">← Контакты</a><h1>Обращение</h1>',
+    body:`<main class="shell paper correspondence letters">
+      <form class="form" id="issue-form">
+        <label class="letter-line"><span>Кому</span>
+          <select name="recipient">
+            <option value="board" data-topic="Другое">Правление</option>
+            ${directory.map(([key,name,topic])=>`<option value="${key}" data-topic="${topic}">${name}</option>`).join('')}
+          </select>
+        </label>
+        <label class="letter-line"><span>Тема</span><select name="type">
+          ${topics.map(topic=>`<option>${topic}</option>`).join('')}
+        </select></label>
+        <label class="letter-line"><span>Место</span><input name="place" required placeholder="Улица или номер участка"></label>
+        <label class="message"><span>Сообщение</span>
+          <textarea name="message" rows="4" required minlength="5" placeholder="Опишите ваш вопрос"></textarea>
+        </label>
+        <p class="letter-note" id="local-only">В деморежиме письмо сохранится только в этом браузере. Адресат его не получит.</p>
+        <button class="read" aria-describedby="local-only">${icon('mail')} Сохранить обращение</button>
+        <div id="issue-status" role="status"></div>
+      </form>
+      <section class="outbox">
+        <h2>Мои обращения</h2>
+        <div id="issue-list"></div>
+      </section>
+    </main>`
+  }
+}

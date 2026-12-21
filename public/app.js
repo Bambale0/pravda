@@ -36,7 +36,12 @@
     if (adminPass) adminPass.innerHTML = passMarkup;
     const mi = $("#meter-list");
     if (mi) mi.innerHTML = meters.length ? meters.map((m) => `<div class="list-item"><b>${html(m.value)} · ${html(m.type)}</b><p class="note">Участок № ${html(m.plot)} · ${html(m.created)}</p></div>`).join("") : empty("История пока пуста.");
-    const issueMarkup = issues.length ? issues.map((i) => `<div class="pass-item"><span class="tag">${html(i.status)}</span><h3>${html(i.type)}</h3><p>${html(i.place)}</p><p>${html(i.message)}</p><small>${html(i.created)}</small></div>`).join("") : empty("Нет активных обращений.");
+    const issueMarkup = issues.length ? issues.map((i) => `<div class="pass-item">
+      <small>${html(i.created)} · ${html(i.status)}</small>
+      <h3>${html(i.type)}</h3>
+      <small>${html(i.recipient || 'Правление')} · ${html(i.place)}</small>
+      <p>${html(i.message)}</p>
+    </div>`).join("") : empty("Здесь появятся сохранённые письма.");
     for (const selector of ["#issue-list", "#admin-issue-list"]) if ($(selector)) $(selector).innerHTML = issueMarkup;
     for (const [k, v] of [["#count-passes", passes.filter((p) => p.status === "Выдан").length], ["#admin-passes", passes.length], ["#admin-meters", meters.length], ["#admin-issues", issues.length]]) if ($(k)) $(k).textContent = v;
   }
@@ -105,12 +110,23 @@
     render();
   });
   const issue = $("#issue-form");
+  if (issue) {
+    const {recipient,type} = issue.elements;
+    const to = new URLSearchParams(location.search).get("to");
+    const options = Array.from(recipient.options);
+    recipient.value = options.find(o => o.value === to)?.value || "board";
+    const chooseTopic = () => { type.value = recipient.selectedOptions[0].dataset.topic; };
+    chooseTopic();
+    recipient.addEventListener("change", chooseTopic);
+  }
   issue?.addEventListener("submit", (e) => {
     e.preventDefault();
     const p = form(issue);
-    if (!put("issues", [{ ...p, id: id(), status: "Принято", created: date() }, ...get("issues")])) return feedback($("#issue-status"), "Не удалось сохранить данные.", false);
-    issue.reset();
-    feedback($("#issue-status"), "Обращение принято в демо-режиме.");
+    p.recipient = issue.elements.recipient.selectedOptions[0].textContent;
+    if (!p.place.trim() || p.message.trim().length < 5) return feedback($("#issue-status"), "Укажите место и опишите вопрос.", false);
+    if (!put("issues", [{ ...p, id: id(), status: "Сохранено", created: date() }, ...get("issues")])) return feedback($("#issue-status"), "Не удалось сохранить данные.", false);
+    issue.elements.message.value = "";
+    feedback($("#issue-status"), "Письмо сохранено в этом браузере.");
     render();
   });
   const pay = $("#pay-form");
