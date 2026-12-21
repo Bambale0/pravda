@@ -1,9 +1,11 @@
+import {makeFox} from './fox.mjs'
 import {settingsFor, precipitation} from './calendar.mjs'
 import {atmosphere} from './weather.mjs'
 
 const $ = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
 const stage = $('#landscape'), world = $('.world'), fox = $('.fox')
+const drawFox=makeFox(fox)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = matchMedia('(max-aspect-ratio:1/1), (max-width:720px) and (min-height:501px)')
 const fx = atmosphere($('canvas'))
@@ -17,7 +19,7 @@ if (!Object.hasOwn(names,mode)) mode = 'auto'
 let weatherCode = null, state, generation = 0, weatherRequest, refresh
 let paused = reduce.matches || prefs.get('paused')==='true'
 let width, height, area, near, edge, layout, raf, prev = 0, time = 0
-let targetX=0, targetY=0, dx=0, dy=0, runStart=-100, direction=1
+let targetX=0, targetY=0, dx=0, dy=0
 const point = (x,y)=>[area.left+area.w*x+dx, area.top+area.h*y+dy]
 
 function resize(){
@@ -140,35 +142,22 @@ function render(){
   world.style.transform='translate3d('+dx+'px,'+dy+'px,0)'
   near.style.transform='translate('+dx*.95+'px,'+dy*.9+'px) rotate('+breeze*.42+'deg)'
   edge.style.transform='translate('+dx*.55+'px,'+dy*.5+'px) rotate('+breeze*.22+'deg)'
-  const t=(time-runStart)/2.3
-  const moving=t>=0 && t<1
-  const progress=moving ? t*t*(3-2*t) : 1
+  const size=mobile ? Math.min(width*.215,area.w*.08) : Math.min(width*.115,area.w*.087)
   const x=mobile ? .655-.30*width/area.w : Math.max(.34, (.18*width-area.left)/area.w)
-  const span=mobile ? width/area.w*.105 : Math.min(.103,.11*width/area.w)
-  const distance=direction===1 ? 1-progress : progress
-  const size=mobile ? Math.min(width*.215,area.w*.08) : area.w*.087
-  const jump=moving ? Math.abs(Math.sin(t*Math.PI*8))*size*.095 : 0
   fox.style.width=size+'px'
-  fox.style.left=(x-distance*span)*area.w-size/2+'px'
-  fox.style.top=area.h*(mobile ? .745 : .828)-size*.86-jump+'px'
-  fox.style.transform='scaleX('+direction+')'
-  const blink=time%4.3>4.14 || (time+2.6)%13<.2
-  fox.firstElementChild.style.backgroundPosition=moving ? (Math.floor(t*16)%2?'100% 100%':'0 100%') : (blink?'100% 0':'0 0')
+  fox.style.left=x*area.w-size/2+'px'
+  fox.style.top=area.h*(mobile ? .745 : .828)-size*.86+'px'
+  drawFox(time,mobile,paused)
   fx.draw(state,time,point,paused)
 }
 
-function run(){
-  if(!paused && time-runStart>2.5){direction*=-1;runStart=time}
-}
-fox.addEventListener('click',run)
 function frame(now){
-  const dt=prev ? Math.min((now-prev)/1000,.065) : 0
+  const dt=prev ? (now-prev)/1000 : 0
   if(!prev || dt>=(navigator.hardwareConcurrency<=4 ? .031 : .016)){
     prev=now
     time+=dt
     dx+=(targetX-dx)*(1-Math.exp(-dt*5))
     dy+=(targetY-dy)*(1-Math.exp(-dt*5))
-    if(time-runStart>19 && time>10) run()
     render()
   }
   raf=requestAnimationFrame(frame)

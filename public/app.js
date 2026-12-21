@@ -132,10 +132,6 @@
       feedback($("#gate-status"), "Симуляция завершена. Шлагбаум не подключён.");
     }, 1600);
   });
-  $$(".filter").forEach((b) => b.addEventListener("click", () => {
-    $$(".filter").forEach((x) => x.classList.toggle("active", x === b));
-    $$(".news-entry").forEach((x) => x.classList.toggle("hide", b.dataset.filter !== "all" && x.dataset.category !== b.dataset.filter));
-  }));
   function selectPlot(n) {
     const p = $$("[data-plot]").find((x) => x.dataset.plot === String(n));
     $$("[data-plot]").forEach((x) => x.classList.toggle("selected", x === p));
@@ -143,5 +139,7 @@
   }
   $$("[data-plot]").forEach((p) => p.addEventListener("click", () => selectPlot(p.dataset.plot)));
   $("#plot-find")?.addEventListener("click", () => selectPlot($("#plot-search").value));
+  window.addEventListener("pageshow", render);
+  window.addEventListener("storage", render);
   render();
 })();

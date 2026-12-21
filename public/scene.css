@@ -123,3 +123,5 @@ dialog input{width:18px;height:18px;accent-color:#255f51}
   .door span{font-size:15px}.world{mask-image:none}.controls button{width:1.5em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fox canvas{width:120%;left:-10%;height:100%;z-index:auto}
